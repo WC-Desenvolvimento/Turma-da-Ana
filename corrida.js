@@ -15,7 +15,7 @@ const TEMAS={
   doces:{n:'Terra dos Doces',e:'🍭',ceu:['#FFC4E1','#FFF0F7'],chao:'#BFF0DA',chao2:'#A8E6CB',pista:'#FF8FB8',faixa:'#fff',borda:'#E0569B',lado:['🍭','🍬','🧁','🍩','🎂'],baixos:['🍩','🍪','🧃'],altos:['🎂','🍦','🧁'],doces:['🍬','🍫']},
   nuvens:{n:'Arco-íris',e:'🌈',ceu:['#B69CFF','#FFD3EA'],chao:'#FFFFFF',chao2:'#F1ECFF',pista:'#C9B6FF',faixa:'#FFD60A',borda:'#9B5DE5',lado:['☁️','🌈','⭐','🦄','🏰'],baixos:['☁️','🌙','💎'],altos:['🏰','🌈','🦄'],doces:['🍭','🧁']},
   praia:{n:'Praia',e:'🏖️',ceu:['#6FD3F7','#E0F7FF'],chao:'#F5D99B',chao2:'#EFCF86',pista:'#4FB3F0',faixa:'#fff',borda:'#1E6FB8',lado:['🌴','⛱️','🐚','🦀','🏝️'],baixos:['🦀','🐚','🏐'],altos:['🌴','⛱️','🗿'],doces:['🍦','🍉']}};
-const PERS=[['ana','Ana','img/ana/correndo.webp','img/ana/andando.webp','img/ana/pulando.webp'],['zuzu','Zuzu','img/poses/zuzu-correndo.webp','img/poses/zuzu-pulando.webp','img/poses/zuzu-pulando.webp'],['lelo','Lelo','img/poses/lelo-correndo.webp','img/poses/lelo-pulando.webp','img/poses/lelo-pulando.webp'],['pituca','Pituca','img/pets/pituca.png','img/poses/pituca-pulando.webp','img/poses/pituca-pulando.webp'],['bubu','Bubu','img/pets/bubu.png','img/poses/bubu-feliz.webp','img/poses/bubu-feliz.webp']];
+const PERS=[['ana','Ana','img/ana/costas.webp','img/ana/costas.webp','img/ana/costas.webp',1],['zuzu','Zuzu','img/poses/zuzu-correndo.webp','img/poses/zuzu-pulando.webp','img/poses/zuzu-pulando.webp'],['lelo','Lelo','img/poses/lelo-correndo.webp','img/poses/lelo-pulando.webp','img/poses/lelo-pulando.webp'],['pituca','Pituca','img/pets/pituca.png','img/poses/pituca-pulando.webp','img/poses/pituca-pulando.webp'],['bubu','Bubu','img/pets/bubu.png','img/poses/bubu-feliz.webp','img/poses/bubu-feliz.webp']];
 const IMG={};function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i}return IMG[src]}
 /* emojis desenhados uma vez num canvas pequeno (fica rápido no celular) */
 const EM={};function emo(e){if(!EM[e]){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='104px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,70);EM[e]=c}return EM[e]}
@@ -62,7 +62,7 @@ function gerar(){const t=G.t,d=60;const livre=rnd(3)-1;const tipo=Math.random();
   [-1,0,1].forEach(l=>{if(l===livre)return;if(Math.random()<.55){const baixo=Math.random()<.5;G.objs.push({l,d,k:baixo?'baixo':'alto',e:baixo?t.baixos[rnd(t.baixos.length)]:t.altos[rnd(t.altos.length)]})}});
   if(tipo<.08)G.objs.push({l:livre,d:d,k:'arco',e:'🌈'});
   else if(tipo<.16)G.objs.push({l:livre,d:d,k:'vida',e:'💖'});
-  else{const what=Math.random();const k=what<.45?'estrela':what<.75?'doce':'moeda';for(let i=0;i<5;i++)G.objs.push({l:livre,d:d+i*2.2,k,e:k==='estrela'?'⭐':k==='moeda'?'🪙':t.doces[rnd(t.doces.length)]})}
+  else{const what=Math.random();const k=what<.6?'estrela':what<.82?'doce':'moeda';for(let i=0;i<5;i++)G.objs.push({l:livre,d:d+i*2.2,k,e:k==='estrela'?'⭐':k==='moeda'?'🪙':t.doces[rnd(t.doces.length)]})}
   G.next=G.dist+Math.max(9,16-G.spd*.3)}
 function loop(now){if(!G||!G.on||G.pausa)return;let dt=Math.min(.05,(now-lastT)/1000);lastT=now;update(dt);draw();if(!G.fim)raf=requestAnimationFrame(loop)}
 function update(dt){const g=G;g.spd=Math.min(22,9+g.dist/90);const dz=g.spd*dt;g.dist+=dz;g.run+=dt*g.spd;
@@ -113,7 +113,10 @@ function drawPlayer(W,H){const g=G;const q=proj(g.lx,0,W,H);const p=g.p;const no
   const src=no_ar?p[4]:(Math.floor(g.run*1.6)%2?p[2]:p[3]);const im=img(src);const U=Math.min(H,W*(H>W?1.25:.9));const hh=U*(p[0]==='ana'?.36:.2);
   const yy=q.y-H*.06-g.y*H*.07;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(q.x,q.y-H*.05,hh*.28*(1-g.y*.06),hh*.06,0,0,7);ctx.fill();
   if(g.inv>0&&Math.floor(g.inv*10)%2)ctx.globalAlpha=.4;
-  if(im.complete&&im.naturalWidth){const w=hh*im.naturalWidth/im.naturalHeight;const bob=no_ar?0:Math.abs(Math.sin(g.run*1.6*Math.PI))*H*.012*(p[0]==='ana'?1:2.2);ctx.drawImage(im,q.x-w/2,yy-hh-bob,w,hh)}
+  if(im.complete&&im.naturalWidth){const w=hh*im.naturalWidth/im.naturalHeight;const bob=no_ar?0:Math.abs(Math.sin(g.run*1.6*Math.PI))*U*.014*(p[5]?1:2.2);
+    if(p[5]){/* de costas: balança de um lado para o outro e troca o passo, como se estivesse correndo para dentro da pista */
+      const passo=Math.floor(g.run*1.6)%2,inc=no_ar?0:(passo?.07:-.07)+(g.lane-g.lx)*.25;ctx.save();ctx.translate(q.x,yy-bob);ctx.rotate(inc);if(passo&&!no_ar)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore()}
+    else ctx.drawImage(im,q.x-w/2,yy-hh-bob,w,hh)}
   ctx.globalAlpha=1;if(g.arco>0){ctx.drawImage(emo('✨'),q.x+hh*.2,yy-hh,H*.06,H*.06)}}
 function fim(){const g=G;g.fim=true;cancelAnimationFrame(raf);const metros=g.dist|0;const rec=LS.get('ana-corrida-rec',0);const novo=metros>rec;if(novo)LS.set('ana-corrida-rec',metros);
   /* estrelas vão para a carteira (a mesma da loja da Garagem) */

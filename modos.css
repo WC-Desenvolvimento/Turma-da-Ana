@@ -20,6 +20,11 @@
 .slit svg{width:44px;height:44px}
 .slit.big svg{width:76px;height:76px}
 .slit.on{outline:4px solid #FF4FA3;background:#FFF0F7}
+.slit{position:relative}.sllock{position:absolute;top:4px;right:4px;background:#FFD60A;color:#2E2440;font-style:normal;font-weight:800;font-size:12px;border-radius:10px;padding:1px 6px;box-shadow:0 2px 0 #C99A06}
+.slit:has(.sllock) svg{opacity:.55}
+.sw.lk{position:relative}.sw.lk::after{content:'🔒';position:absolute;right:-6px;bottom:-6px;font-size:14px}
+.slwallet{background:#FFF6C4;border-radius:16px;padding:4px 12px;font-size:18px;font-weight:800;box-shadow:0 3px 0 #E8C547;margin-left:8px}
+.slmk{display:flex;gap:8px;justify-content:center}.slmk[hidden]{display:none}.slmk .mbtn{font-size:16px;padding:8px 12px}
 .slit:active{transform:translateY(3px)}
 .slcols{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .slcols .sw{width:40px;height:40px}
@@ -128,3 +133,14 @@
 .crres{font-size:22px;text-align:center}.crres b{font-size:46px;color:#FF4FA3}
 @media (orientation:portrait){.crhud{font-size:14px;gap:6px;padding:4px 8px}.crhud b{font-size:16px}}
 @media (orientation:portrait){.csstage{flex:none;aspect-ratio:16/10}.cswork{justify-content:center}.cstabs{max-width:none}#casinha .bar{flex-wrap:wrap}#casinha .bar h2{display:none}}
+.csq{position:absolute;left:10px;top:10px;max-width:min(46%,380px);background:rgba(255,255,255,.93);border-radius:20px;padding:10px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.15);z-index:40;font-size:15px;line-height:1.25}
+.csq[hidden]{display:none}.csq b{color:#7B61FF;font-size:16px}.csq p{margin:4px 0 6px;font-weight:700}
+.csqd{display:flex;gap:6px;align-items:center}.csqd i{width:12px;height:12px;border-radius:50%;background:#E5DEFF}.csqd i.ok{background:#58CC02}.csqd i.on{background:#FF4FA3}.csqd span{font-weight:800;margin-left:6px;color:#B5179E}
+.csqsom{position:absolute;right:8px;top:6px;font-size:18px;background:none}
+.csq .mbtn{font-size:15px;padding:6px 12px}
+.csfind{position:absolute;inset:0;pointer-events:none;z-index:30}
+.csach{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);font-size:clamp(20px,3.4vw,34px);background:none;opacity:.85;animation:csach 2.4s ease-in-out infinite;filter:drop-shadow(0 0 6px #fff)}
+.csach.pegou{animation:cspegou .4s ease-in forwards}
+@keyframes csach{50%{transform:translate(-50%,-50%) scale(1.15) rotate(8deg)}}
+@keyframes cspegou{to{transform:translate(-50%,-150%) scale(2);opacity:0}}
+@media (orientation:portrait){.csq{max-width:70%;font-size:13px;padding:6px 10px}}

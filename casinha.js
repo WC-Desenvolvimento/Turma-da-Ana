@@ -29,7 +29,7 @@ const SC={
   cozinha:{n:'Cozinha',casa:1,papel:2,piso:1,itens:[['geladeira',12,78],['fogao',40,62],['bolo',62,72],['maca',72,72],['cadeira',55,90]]},
   banheiro:{n:'Banheiro',casa:1,papel:1,piso:1,itens:[['banheira',30,86],['privada',72,86],['pia',58,52],['espelho',58,30],['bolhas',30,60]]},
   jardim:{n:'Jardim',casa:1,ceu:1,itens:[['flores',20,86],['pipa',70,30],['bola',50,90],['borboleta',35,40],['balao',85,50]]},
-  castelo:{n:'Castelo da Princesa',magico:1,itens:[['princesa',30,82],['coroa',50,64],['unicornio',72,86],['cristal',88,60]]},
+  castelo:{n:'Castelo da Princesa',magico:1,itens:[['princesa',30,82],['unicornio',72,86],['cristal',88,60]]},
   floresta:{n:'Floresta Encantada',magico:1,itens:[['fada',30,40],['cogumelo',20,88],['unicornio',70,86],['borboleta',55,30]]},
   mar:{n:'Fundo do Mar',magico:1,itens:[['sereia',40,70],['peixe',70,40],['polvo',80,84],['concha',20,90],['tartaruga',60,60],['tesouro',90,90]]},
   nuvens:{n:'Reino das Nuvens',magico:1,itens:[['unicornio',40,80],['arcoiris',70,40],['estrelas',20,30],['lua',85,20]]}};
@@ -80,12 +80,12 @@ function tabs(){const L=mode==='casinha'?CASA:MAGIC;$('#csTabs').innerHTML=L.map
 function cats(){const C=mode==='casinha'?['Móveis','Brinquedos','Decoração','Comidas','Mágicos']:['Mágicos','Brinquedos','Decoração','Comidas','Móveis'];if(!C.includes(cat))cat=C[0];
   $('#csCats').innerHTML=C.map(c=>`<button class="ico txt${c===cat?' on':''}" data-cat="${c}">${c}</button>`).join('')+`<button class="ico txt${cat==='Amigos'?' on':''}" data-cat="Amigos">Amigos</button>`;
   $('#csItems').innerHTML=cat==='Amigos'?PERS.map(([p,n])=>`<button class="csit" data-pers="${p}">${p==='ana'?'<img src="img/ana/acenando.webp" alt="">':`<img src="img/pets/${p}.png" alt="">`}<b>${n}</b></button>`).join(''):CAT[cat].map(([id,e,n])=>`<button class="csit" data-add="${id}"><span>${e}</span><b>${n}</b></button>`).join('')}
-function abrir(id){if(st)save();cur=id;st=load(id);sel=null;$('#csSel').hidden=true;tabs();cats();render();
+function abrir(id){if(st)save();cur=id;st=load(id);sel=null;$('#csSel').hidden=true;tabs();cats();render();if(MISSAO[id]){qPasso();qRender();setTimeout(qFala,2600)}else qRender();
   if(SC[id].magico){magia();speak({castelo:'Bem-vinda ao castelo da princesa!',floresta:'Uau, uma floresta encantada!',mar:'Vamos nadar com as sereias!',nuvens:'Olha, o reino das nuvens!'}[id],'ana')}else pop(480)}
 $('#csTabs').onclick=e=>{const b=e.target.closest('[data-sc]');if(b)abrir(b.dataset.sc)};
 $('#csCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;pop(480);cats()};
 $('#csItems').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.add){if(st.itens.length>=40){toast('Já tem muitas coisas aqui! Tire alguma.');return}st.itens.push({i:b.dataset.add,x:35+rnd(30),y:55+rnd(30),k:1,f:0,z:Date.now()%1e7});sel={t:'i',i:st.itens.length-1};pop(600);save();render();sparkAt(50,60)}
+  if(b.dataset.add){if(st.itens.length>=40){toast('Já tem muitas coisas aqui! Tire alguma.');return}st.itens.push({i:b.dataset.add,x:35+rnd(30),y:55+rnd(30),k:1,f:0,z:Date.now()%1e7});sel={t:'i',i:st.itens.length-1};pop(600);save();render();sparkAt(50,60);evento('add')}
   else if(b.dataset.pers){if(st.pers.some(p=>p.p===b.dataset.pers)){speak(FALA[b.dataset.pers][0],b.dataset.pers);return}st.pers.push({p:b.dataset.pers,x:50,y:85,k:1});pop(600);save();render()}};
 $('#csNoite').onclick=()=>{st.noite=!st.noite;save();render();pop(st.noite?300:700);speak(st.noite?'Boa noite!':'Bom dia!','ana')};
 $('#csPapel').onclick=()=>{const s=SC[cur];st.papel=((st.papel??s.papel)+1)%PAPEL.length;if(st.papel===0)st.piso=((st.piso??s.piso)+1)%PISO.length;save();render();pop(640)};
@@ -96,7 +96,7 @@ function fxAt(x,y,txt,cls='',dur=1200){const s=document.createElement('i');s.cla
 function sparkAt(x,y,n=5){for(let i=0;i<n;i++)fxAt(x+Math.random()*6-3,y+Math.random()*6-3,['✨','⭐','💖','✦'][rnd(4)])}
 const elOf=(t,i)=>ents.querySelector(`.csent[data-t="${t}"][data-i="${i}"]`);
 function bounce(el){el&&el.animate([{transform:'translate(-50%,-100%) scaleX(var(--f))'},{transform:'translate(-50%,-115%) scaleX(var(--f)) scale(1.06)'},{transform:'translate(-50%,-100%) scaleX(var(--f))'}],{duration:420})}
-function acao(o,i){const it=ITEM[o.i],el=elOf('i',i),x=o.x,y=o.y-it.h*o.k*.6;bounce(el);
+function acao(o,i){const it=ITEM[o.i],el=elOf('i',i),x=o.x,y=o.y-it.h*o.k*.6;bounce(el);setTimeout(()=>evento('tocar',o.i),50);
   switch(it.a){
   case'luz':st.noite=!st.noite;save();render();tone('square',st.noite?400:800,st.noite?200:1200,.06,.04);break;
   case'tv':el&&el.classList.toggle('tvon');notas();break;
@@ -130,6 +130,65 @@ function acao(o,i){const it=ITEM[o.i],el=elOf('i',i),x=o.x,y=o.y-it.h*o.k*.6;bou
   default:pop(520)}}
 function persToque(o,i){const el=elOf('p',i);if(o.dorme){o.dorme=false;save();render();speak('Bom dia!',o.p);return}bounce(el);const L=FALA[o.p];speak(L[rnd(L.length)],o.p);for(let k=0;k<2;k++)fxAt(o.x,o.y-(o.p==='ana'?34:16),'💖','sobe')}
 
+
+/* ---------- missões dos Mundos Mágicos: cada lugar tem uma historinha com passos ---------- */
+const MISSAO={
+  castelo:{t:'O baile da princesa',premio:10,passos:[
+    {txt:'A coroa da princesa sumiu! Procure a coroa escondida no castelo.',tipo:'achar',e:'👑',spots:[[86,34]],vira:'coroa'},
+    {txt:'Achou! Agora arraste a coroa até a princesa.',tipo:'levar',de:{i:'coroa'},para:'princesa'},
+    {txt:'Vamos enfeitar o salão do baile! Coloque 3 coisas bonitas lá de baixo.',tipo:'add',n:3},
+    {txt:'O bolo do baile chegou! Leve o bolo até a princesa.',tipo:'levar',de:{i:'bolo'},para:'princesa',spawn:['bolo',60,90]},
+    {txt:'Tudo pronto! Toque na princesa para começar o baile!',tipo:'tocar',i:'princesa',n:1}],
+    fim:'Que baile lindo! A princesa adorou!'},
+  floresta:{t:'As estrelinhas da fada',premio:10,passos:[
+    {txt:'A fada perdeu 5 estrelinhas pela floresta. Encontre todas!',tipo:'achar',e:'⭐',spots:[[12,30],[46,18],[90,46],[62,70],[30,62]]},
+    {txt:'Agora leve a Ana até a fada para devolver as estrelinhas.',tipo:'levar',de:{p:'ana'},para:'fada'},
+    {txt:'O unicórnio está com fome! Dê a maçã para ele.',tipo:'levar',de:{i:'maca'},para:'unicornio',spawn:['maca',45,92]},
+    {txt:'Ele ficou feliz! Leve a Ana até o unicórnio para dar um passeio.',tipo:'levar',de:{p:'ana'},para:'unicornio'}],
+    fim:'Uau! A Ana voou no unicórnio pela floresta encantada!'},
+  mar:{t:'O tesouro da sereia',premio:10,passos:[
+    {txt:'A sereia perdeu 3 pérolas no fundo do mar. Procure as pérolas!',tipo:'achar',e:'⚪',spots:[[8,70],[52,92],[94,30]]},
+    {txt:'Leve a Ana até a sereia para entregar as pérolas.',tipo:'levar',de:{p:'ana'},para:'sereia'},
+    {txt:'O polvo está tristinho. Faça cócegas nele: toque 3 vezes no polvo!',tipo:'tocar',i:'polvo',n:3},
+    {txt:'Agora sim! Toque no baú para abrir o tesouro!',tipo:'tocar',i:'tesouro',n:1}],
+    fim:'O tesouro estava cheio de brilhos! Obrigada por ajudar a sereia!'},
+  nuvens:{t:'O arco-íris perdido',premio:10,passos:[
+    {txt:'O arco-íris perdeu as cores! Encontre as 5 cores escondidas nas nuvens.',tipo:'achar',e:['🔴','🟠','🟡','🟢','🔵'],spots:[[14,18],[36,40],[58,14],[92,64],[70,88]]},
+    {txt:'Leve o unicórnio até o arco-íris para levar as cores.',tipo:'levar',de:{i:'unicornio'},para:'arcoiris'},
+    {txt:'Toque no arco-íris para pintar ele de novo!',tipo:'tocar',i:'arcoiris',n:1},
+    {txt:'Está ficando de noite. Toque na lua para ela acender!',tipo:'tocar',i:'lua',n:1}],
+    fim:'O céu ficou lindo de novo! Você salvou o arco-íris!'}};
+const qbox=document.createElement('div');qbox.className='csq';qbox.id='csQ';stage.appendChild(qbox);
+const finds=document.createElement('div');finds.className='csfind';stage.insertBefore(finds,$('#csFx'));
+function Q(){return st&&MISSAO[cur]?(st.q=st.q||{i:0,n:0,got:[],ok:false}):null}
+function qRender(){const M=MISSAO[cur],q=Q();finds.innerHTML='';if(!M){qbox.hidden=true;return}qbox.hidden=false;
+  if(q.ok){qbox.innerHTML=`<b>⭐ ${M.t}</b><p>Missão completa! Você ganhou ${M.premio} estrelas.</p><button class="mbtn alt" id="csQde">🔁 Jogar de novo</button>`;$('#csQde').onclick=()=>{st.q={i:0,n:0,got:[],ok:false};if(cur==='castelo')st.itens=st.itens.filter(o=>o.i!=='coroa');save();render();qRender();qFala()};return}
+  const P=M.passos[q.i];const tot=P.tipo==='achar'?P.spots.length:(P.n||1);
+  qbox.innerHTML=`<b>✨ ${M.t}</b><p>${P.txt}</p><div class="csqd">${M.passos.map((_,k)=>`<i class="${k<q.i?'ok':k===q.i?'on':''}"></i>`).join('')}${tot>1?`<span>${q.n} de ${tot}</span>`:''}</div><button class="csqsom" aria-label="Ouvir de novo">🔊</button>`;
+  qbox.querySelector('.csqsom').onclick=qFala;
+  if(P.tipo==='achar')P.spots.forEach(([x,y],k)=>{if(q.got.includes(k))return;const b=document.createElement('button');b.className='csach';b.style.left=x+'%';b.style.top=y+'%';b.textContent=Array.isArray(P.e)?P.e[k]:P.e;b.dataset.k=k;finds.appendChild(b)})}
+function qFala(){const M=MISSAO[cur],q=Q();if(!M||q.ok)return;speak(M.passos[q.i].txt,'ana')}
+function qPasso(){const M=MISSAO[cur],q=Q();const P=M.passos[q.i];
+  if(P&&P.spawn&&!st.itens.some(o=>o.i===P.spawn[0])){st.itens.push({i:P.spawn[0],x:P.spawn[1],y:P.spawn[2],k:1,f:0,z:Date.now()%1e7});save();render();sparkAt(P.spawn[1],P.spawn[2]-8,6)}}
+function qAvanca(){const M=MISSAO[cur],q=Q();q.i++;q.n=0;q.got=[];magia();
+  if(q.i>=M.passos.length){q.ok=true;save();qRender();party();speak(M.fim,'ana');
+    try{const w=+JSON.parse(localStorage.getItem('ana-estrelas')||'0')||0;localStorage.setItem('ana-estrelas',JSON.stringify(w+M.premio))}catch(e){}
+    for(let k=0;k<14;k++)setTimeout(()=>sparkAt(Math.random()*100,Math.random()*80,1),k*70);
+    ents.querySelectorAll('.csent').forEach((el,k)=>setTimeout(()=>bounce(el),k*90));
+    setTimeout(()=>TH.complete(null,null,'casa:'+cur),2600);return}
+  save();qPasso();qRender();setTimeout(qFala,700)}
+finds.addEventListener('pointerdown',e=>{const b=e.target.closest('.csach');if(!b)return;e.stopPropagation();const M=MISSAO[cur],q=Q(),P=M.passos[q.i];const k=+b.dataset.k;
+  q.got.push(k);q.n=q.got.length;sparkAt(P.spots[k][0],P.spots[k][1],6);tone('triangle',1319,1760,.2,.08);b.classList.add('pegou');
+  if(P.vira){st.itens.push({i:P.vira,x:P.spots[k][0],y:P.spots[k][1]+8,k:1,f:0,z:Date.now()%1e7});render()}
+  setTimeout(()=>{if(q.n>=P.spots.length)qAvanca();else{save();qRender();speak(['Achou!','Mais uma!','Muito bem!'][rnd(3)],'ana')}},350)});
+function evento(tipo,dado){const M=MISSAO[cur];if(!M)return;const q=Q();if(q.ok)return;const P=M.passos[q.i];if(!P||P.tipo!==tipo)return;
+  if(tipo==='tocar'&&dado===P.i){q.n++;if(q.n>=P.n)qAvanca();else{save();qRender()}}
+  else if(tipo==='add'){q.n++;if(q.n>=P.n)qAvanca();else{save();qRender();speak(['Que lindo!','Mais um!'][rnd(2)],'ana')}}
+  else if(tipo==='levar'){const o=dado;const ok=P.de.p?o.p===P.de.p:o.i===P.de.i;if(!ok)return;const alvo=st.itens.find(it=>it.i===P.para&&Math.abs(it.x-o.x)<11&&Math.abs(it.y-o.y)<18);if(!alvo)return;
+    /* deixa o que foi entregue ao lado (ou a coroa na cabeça), para não tampar o alvo */
+    if(o.i==='coroa'){o.x=alvo.x;o.y=alvo.y-ITEM[alvo.i].h*alvo.k*.72;o.k=.8}else if(!o.p||P.para!=='unicornio'){o.x=Math.min(96,alvo.x+11);o.y=alvo.y}
+    o.z=Date.now()%1e7;qAvanca()}}
+
 /* ---------- arrastar ---------- */
 let drag=null;
 stage.addEventListener('pointerdown',e=>{const el=e.target.closest('.csent');if(e.target.closest('.cssel'))return;
@@ -142,7 +201,7 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;const d=drag;const dx=(
   if(SC[cur].magico&&Math.random()<.3)fxAt(d.o.x,d.o.y-5,'✨','',800)});
 stage.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;d.el.classList.remove('drag');
   if(!d.moved){if(d.t==='i'){sel={t:'i',i:d.i};showSel();acao(d.o,d.i)}else{sel={t:'p',i:d.i};showSel();persToque(d.o,d.i)}return}
-  d.o.z=Date.now()%1e7;pop(380);
+  d.o.z=Date.now()%1e7;pop(380);const _qi=Q()&&Q().i;evento('levar',d.o);if(Q()&&Q().i!==_qi){save();render();return}
   /* soltou um personagem em cima de algo, ou uma comida em cima de um personagem */
   if(d.t==='p'){const alvo=st.itens.find(it=>Math.abs(it.x-d.o.x)<ITEM[it.i].h*it.k*.35&&Math.abs(it.y-d.o.y)<8);
     if(alvo){const a=ITEM[alvo.i].a;if(a==='cama'){d.o.dorme=true;d.o.x=alvo.x;d.o.y=alvo.y-ITEM[alvo.i].h*alvo.k*.35;speak('Hora de dormir... boa noite!',d.o.p)}else if(a==='sentar'){d.o.senta=true;d.o.x=alvo.x;d.o.y=alvo.y-ITEM[alvo.i].h*alvo.k*.25;speak('Que sofá gostoso!',d.o.p)}else if(a==='banho'){d.o.x=alvo.x;d.o.y=alvo.y-4;for(let k=0;k<8;k++)setTimeout(()=>{fxAt(alvo.x+Math.random()*10-5,alvo.y-10,'🫧','sobe');bolha()},k*120);speak('Banho de espuma!',d.o.p)}else if(a==='unicornio'){d.o.x=alvo.x;d.o.y=alvo.y-ITEM[alvo.i].h*alvo.k*.4;magia();speak('Vamos voar, unicórnio!',d.o.p)}}}
